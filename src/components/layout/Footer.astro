@@ -1,10 +1,5 @@
 ---
-import {
-  ABOUT_URL,
-  LEGAL_LINKS,
-  NUVIA_SITE,
-  helpContactUrl,
-} from '../../data/footer';
+import { NUVIA_SITE, helpContactUrl } from '../../data/footer';
 import { localePath, useTranslations } from '../../i18n';
 import type { Lang } from '../../i18n/languages';
 
@@ -15,13 +10,43 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const year = new Date().getFullYear();
 
-const explore = [
-  { label: t('nav.home'), href: localePath(lang), external: false },
-  { label: t('nav.blog'), href: localePath(lang, 'news'), external: false },
-  { label: t('nav.tags'), href: localePath(lang, 'tags'), external: false },
-  { label: t('nav.press'), href: localePath(lang, 'press'), external: false },
-  { label: t('nav.about'), href: ABOUT_URL, external: true },
-  { label: t('a11y.rss'), href: `/${lang}/rss.xml`, external: false },
+// লিগ্যাল ও রিসার্চ সাইটে বাংলা/চাইনিজ আছে; অন্য ভাষায় ইংরেজি
+const localized = (['bn', 'zh'] as string[]).includes(lang);
+const legalBase = localized
+  ? `https://legal-nuvia.pages.dev/${lang}`
+  : 'https://legal-nuvia.pages.dev';
+const helpUrl =
+  lang === 'bn' ? 'https://help-nuvia.pages.dev/bn/' : 'https://help-nuvia.pages.dev/en/';
+const researchUrl = `https://research-nuvia.pages.dev/${localized ? lang : 'en'}/`;
+
+const sections = [
+  {
+    title: 'Company',
+    links: [
+      { label: 'About Nuvia', href: 'https://nuvia-about.pages.dev/about', external: true },
+      { label: 'Newsroom', href: localePath(lang), external: false },
+    ],
+  },
+  {
+    title: 'Resources',
+    links: [
+      { label: 'Help Center', href: helpUrl, external: true },
+      { label: 'Legal Center', href: `${legalBase}/`, external: true },
+      { label: 'Research Center', href: researchUrl, external: true },
+      { label: t('a11y.rss'), href: `/${lang}/rss.xml`, external: false },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Privacy Policy', href: `${legalBase}/privacy-policy/`, external: true },
+      { label: 'Terms of Service', href: `${legalBase}/terms-of-service/`, external: true },
+      { label: 'Community Guidelines', href: `${legalBase}/community-guidelines/`, external: true },
+      { label: 'Copyright Policy', href: `${legalBase}/copyright-policy/`, external: true },
+      { label: 'Cookie Policy', href: `${legalBase}/cookie-policy/`, external: true },
+      { label: 'Open Source Licenses', href: `${legalBase}/licenses/`, external: true },
+    ],
+  },
 ];
 
 // কালো আইকন (X, Threads, TikTok) ডার্ক মোডে যেন হারিয়ে না যায়
@@ -43,38 +68,23 @@ const iconFill = (hex: string) => (hex === '000000' ? 'currentColor' : `#${hex}`
         </p>
       </div>
 
-      <nav aria-label="Footer">
-        <h3 class="footer-title">Explore</h3>
-        <ul class="footer-list">
-          {explore.map((l) => (
-            <li>
-              <a
-                href={l.href}
-                {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <nav aria-label="Legal">
-        <h3 class="footer-title">Legal &amp; Policies</h3>
-        <ul class="footer-list">
-          {LEGAL_LINKS.map((l) => (
-            <li>
-              <a
-                href={`${NUVIA_SITE.appUrl}${l.path}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {sections.map((s) => (
+        <nav aria-label={s.title}>
+          <h3 class="footer-title">{s.title}</h3>
+          <ul class="footer-list">
+            {s.links.map((l) => (
+              <li>
+                <a
+                  href={l.href}
+                  {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
     </div>
 
     <div class="follow">
@@ -113,7 +123,7 @@ const iconFill = (hex: string) => (hex === '000000' ? 'currentColor' : `#${hex}`
   }
   .footer-grid {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
     gap: var(--space-8);
   }
   .brand-row {
@@ -204,11 +214,14 @@ const iconFill = (hex: string) => (hex === '000000' ? 'currentColor' : `#${hex}`
   .footer-bottom p {
     margin: 0;
   }
-  @media (max-width: 720px) {
+    @media (max-width: 720px) {
     .footer-grid {
       grid-template-columns: 1fr 1fr;
     }
     .footer-brand {
+      grid-column: 1 / -1;
+    }
+    .footer-grid > nav:last-of-type {
       grid-column: 1 / -1;
     }
   }
